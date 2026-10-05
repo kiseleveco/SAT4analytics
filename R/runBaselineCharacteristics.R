@@ -17,9 +17,10 @@
 #' Run cohort diagnostics for all study cohorts
 #'
 #' Executes \code{CohortDiagnostics::executeDiagnostics()} across every cohort
-#' used in the study: the main triptorelin cohort, all combination treatment
-#' cohorts, and all outcome cohorts. Running all cohorts together allows
-#' side-by-side comparison in the Diagnostics Explorer.
+#' in the study cohort definition set (\code{inst/settings/CohortsToCreate.csv}).
+#' Running all cohorts together allows side-by-side comparison in the
+#' Diagnostics Explorer. The cohorts must already have been instantiated in
+#' \code{cohortTable}, see \code{\link{generateStudyCohorts}}.
 #'
 #' Modules run:
 #' \itemize{
@@ -28,35 +29,36 @@
 #'   \item Inclusion statistics
 #'   \item Visit context
 #'   \item Cohort relationship
+#'   \item Incidence rate
 #' }
 #'
-#' Results are exported as a zip file to
-#' \code{outputFolder/baselineCharacteristics} and can be viewed with
-#' \code{CohortDiagnostics::launchDiagnosticsExplorer()}.
+#' Results are exported as a zip file to \code{exportFolder} and can be viewed
+#' with \code{CohortDiagnostics::launchDiagnosticsExplorer()}. For a focused
+#' characterisation of drug exposure only, see
+#' \code{\link{runDrugExposureDiagnostics}}.
 #'
 #' @param connectionDetails               DatabaseConnector connection details object.
 #' @param cdmDatabaseSchema               Schema containing the OMOP CDM tables (read-only).
-#' @param vocabularyDatabaseSchema        Schema containing the vocabulary tables.
+#' @param vocabularyDatabaseSchema        Schema containing the vocabulary tables
+#'   (typically the same as \code{cdmDatabaseSchema}).
 #' @param cohortDatabaseSchema            Schema where cohort tables are written.
 #' @param cohortTable                     Name of the cohort table.
 #' @param databaseId                      Short site identifier used to label outputs.
+#' @param databaseName                    Human-readable database name.
+#' @param databaseDescription             Longer database description.
 #' @param minCellCount                    Minimum cell count for suppression. Default 5.
-#' @param outputFolder                    Path where result files will be written.
-#' @param drugConceptId                   Concept id to restrict drug exposure to.
-#' @param runDrugExposureDiagnostics      Logical. If \code{TRUE}, runs a targeted
-#'   \code{CohortDiagnostics::executeDiagnostics()} that characterises the
-#'   derived cohorts on drug exposure only, restricted to \code{drugConceptId}
+#' @param exportFolder                    Path where result files will be written.
+#'
 #' @export
 runBaselineCharacteristics <- function(connectionDetails,
                                        cdmDatabaseSchema,
-                                       vocabularyDatabaseSchema        = cdmDatabaseSchema,
+                                       vocabularyDatabaseSchema = cdmDatabaseSchema,
                                        cohortDatabaseSchema,
                                        cohortTable,
                                        databaseId,
-                                       minCellCount                    = 5,
-                                       outputFolder,
-                                       drugConceptId,
-                                       runDrugExposureDiagnostics = TRUE,
+                                       databaseName        = databaseId,
+                                       databaseDescription = databaseId,
+                                       minCellCount        = 5,
                                        exportFolder) {
 
   if (!dir.exists(exportFolder)) {
@@ -64,33 +66,15 @@ runBaselineCharacteristics <- function(connectionDetails,
   }
 
   # --------------------------------------------------------------------------
-  # Build cohort definition set for all study cohorts
+  # Cohort definition set for all study cohorts
   # --------------------------------------------------------------------------
-  pathToCsv       <- system.file("settings", "CohortsToCreate.csv", package = "SAT4analytics")
-  cohortsToCreate <- readr::read_csv(pathToCsv, col_types = readr::cols())
-  cohortsToCreate <- dplyr::rename(cohortsToCreate, cohortName = cohort_name)
-
-  jsonFolder <- system.file("cohorts",          package = "SAT4analytics")
-  sqlFolder  <- system.file("sql", "sql_server", package = "SAT4analytics")
-
-  rows <- unique(cohortsToCreate[c(cohortsToCreate$cohortId, cohortsToCreate$cohortName), ])
-  if (nrow(rows) == 0) {
-    stop("None of the supplied cohort IDs were found in CohortsToCreate.csv")
-  }
-
-  cohortDefinitionSet <- do.call(rbind, lapply(seq_len(nrow(rows)), function(i) {
-    data.frame(
-      cohortId   = rows$cohortId[i],
-      cohortName = rows$cohortName[i],
-      json       = paste(readLines(file.path(jsonFolder, paste0(rows$cohortId[i], ".json")), warn = FALSE), collapse = "\n"),
-      sql        = paste(readLines(file.path(sqlFolder,  paste0(rows$cohortId[i], ".sql")),  warn = FALSE), collapse = "\n"),
-      stringsAsFactors = FALSE
-    )
-  }))
+  cohortDefinitionSet <- getStudyCohortDefinitionSet()
 
   # --------------------------------------------------------------------------
   # Temporal covariate settings (14 windows)
   # --------------------------------------------------------------------------
+  windows <- getTemporalWindows()
+
   temporalCovariateSettings <- FeatureExtraction::createTemporalCovariateSettings(
     useDemographicsGender               = TRUE,
     useDemographicsAge                  = TRUE,
@@ -124,38 +108,8 @@ runBaselineCharacteristics <- function(connectionDetails,
     useChads2                           = TRUE,
     useChads2Vasc                       = TRUE,
     useHfrs                             = FALSE,
-    temporalStartDays = c(
-      -9999, # anytime prior
-       -365, # long term prior
-       -180, # medium term prior
-        -30, # short term prior
-       -365, # one year prior to -31
-        -30, # 30 days prior, not including day 0
-          0, # index date only
-          1, # 1 day after to day 30
-         31, # 31 days after to day 365
-      -9999, # any time prior to any time future
-        -30, # 30 days prior to 9999 days after
-        -30, # 30 days prior to 365 days after
-        -30, # 30 days prior to 180 days after
-        -30  # 30 days prior to 30 days after
-    ),
-    temporalEndDays = c(
-         0, # anytime prior
-         0, # long term prior
-         0, # medium term prior
-         0, # short term prior
-       -31, # one year prior to -31
-        -1, # 30 days prior, not including day 0
-         0, # index date only
-        30, # 1 day after to day 30
-       365, # 31 days after to day 365
-      9999, # any time prior to any time future
-      9999, # all after
-       365,
-       180,
-        30
-    )
+    temporalStartDays                   = windows$start,
+    temporalEndDays                     = windows$end
   )
 
   # --------------------------------------------------------------------------
@@ -170,6 +124,8 @@ runBaselineCharacteristics <- function(connectionDetails,
     cohortDefinitionSet               = cohortDefinitionSet,
     exportFolder                      = exportFolder,
     databaseId                        = databaseId,
+    databaseName                      = databaseName,
+    databaseDescription               = databaseDescription,
     connectionDetails                 = connectionDetails,
     cdmDatabaseSchema                 = cdmDatabaseSchema,
     cohortDatabaseSchema              = cohortDatabaseSchema,
@@ -192,65 +148,4 @@ runBaselineCharacteristics <- function(connectionDetails,
     ". Load with CohortDiagnostics::launchDiagnosticsExplorer()."
   )
   invisible(NULL)
-
-  # --------------------------------------------------------------------------
-  # Run drug exposure diagnostics for all study cohorts
-  # --------------------------------------------------------------------------
-  if (runDrugExposureDiagnostics) {
-    ParallelLogger::logInfo(
-      "Running drug exposure diagnostics for ", nrow(cohortDefinitionSet), " cohorts: ",
-      paste(cohortDefinitionSet$cohortId, collapse = ", ")
-    )
-
-    temporalCovariateDrugs <- FeatureExtraction::createTemporalCovariateSettings(
-      useDrugExposure             = TRUE,             # the ONLY covariate family
-      includedCovariateConceptIds = drugConceptId,    # restrict to this concept ...
-      addDescendantsToInclude     = TRUE,   # ... and its descendants
-      useDistinctIngredientCount  = TRUE,
-      temporalStartDays = c(
-      -9999, # anytime prior
-       -365, # long term prior
-       -180, # medium term prior
-        -30, # short term prior
-       -365, # one year prior to -31
-        -30, # 30 days prior, not including day 0
-          0, # index date only
-          1, # 1 day after to day 30
-         31, # 31 days after to day 365
-      -9999, # any time prior to any time future
-        -30, # 30 days prior to 9999 days after
-        -30, # 30 days prior to 365 days after
-        -30, # 30 days prior to 180 days after
-        -30  # 30 days prior to 30 days after
-    ),
-    temporalEndDays = c(
-         0, # anytime prior
-         0, # long term prior
-         0, # medium term prior
-         0, # short term prior
-       -31, # one year prior to -31
-        -1, # 30 days prior, not including day 0
-         0, # index date only
-        30, # 1 day after to day 30
-       365, # 31 days after to day 365
-      9999, # any time prior to any time future
-      9999, # all after
-       365,
-       180,
-        30
-    )
-    )
-
-    runDrugExposureDiagnostics(
-      connectionDetails        = connectionDetails,
-      cdmDatabaseSchema        = cdmDatabaseSchema,
-      vocabularyDatabaseSchema = vocabularyDatabaseSchema,
-      cohortDatabaseSchema     = cohortDatabaseSchema,
-      cohortTable              = cohortTable,
-      exportFolder             = file.path(outputFolder, "drug_exposure_diagnostics"),
-      databaseId               = databaseId,
-      minCellCount             = minCellCount,
-      temporalCovariateSettings = temporalCovariateDrugs
-    )
-  }
 }

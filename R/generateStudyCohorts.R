@@ -71,23 +71,7 @@ generateStudyCohorts <- function(connectionDetails,
   # --------------------------------------------------------------------------
   ParallelLogger::logInfo("Loading cohort definition set from package")
 
-  cohortDefinitionSet <- CohortGenerator::getCohortDefinitionSet(
-    settingsFileName     = system.file("settings", "CohortsToCreate.csv",
-                                       package = "SAT4analytics"),
-    jsonFolder           = system.file("cohorts",
-                                       package = "SAT4analytics"),
-    sqlFolder            = system.file("sql", "sql_server",
-                                       package = "SAT4analytics"),
-    cohortFileNameFormat = "%s",
-    cohortFileNameValue  = c("cohortId")
-  )
-
-  if (nrow(cohortDefinitionSet) == 0) {
-    stop(
-      "No cohorts found. Verify inst/settings/CohortsToCreate.csv, ",
-      "inst/cohorts/, and inst/sql/sql_server/ are populated."
-    )
-  }
+  cohortDefinitionSet <- getStudyCohortDefinitionSet()
 
   ParallelLogger::logInfo(nrow(cohortDefinitionSet), " cohort(s) found in definition set.")
 

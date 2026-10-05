@@ -45,8 +45,6 @@ cdmDatabaseSchema        <- "marketscan_ccaemdcr_prod_merged"         # read-onl
 vocabularyDatabaseSchema <- cdmDatabaseSchema                     # usually same as CDM
 cohortDatabaseSchema     <- "marketscan_ccaemdcr_aug2025_results" # write-enabled; needs read/write/delete
 cohortTable              <- "cohortSAT4"
-cohortTableNew           <- "cohortSAT4TableNew"
-targetTable              <- "targetSAT4Table"
 
 databaseId          <- "MarketScan_combined_2026"           # short identifier, no spaces
 databaseName        <- "MarketScan combined 2026"
@@ -87,10 +85,7 @@ SAT4analytics::execute(
   incrementalCohorts       = incrementalCohorts,
   includeCohortStats       = includeCohortStats,
   generateCohorts          = generateCohorts,
-  createTargetTable        = createTargetTable,
-  createDerivedCohorts     = createDerivedCohorts,
   runDiagnostics           = runDiagnostics,
   runDrugExposureDiagnostics = runDrugExposureDiagnostics,
-  packageName              = "SAT4analytics",
   drugConceptId            = drugConceptId
 )

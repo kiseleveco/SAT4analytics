@@ -1,16 +1,29 @@
 Package: SAT4analytics
 Type: Package
-Title: What the Package Does (Title Case)
+Title: Cohort Generation and Baseline Characterization on the OMOP CDM
 Version: 0.1.0
 Authors@R: c(
     person(
-      "Jane", "Doe",
-      email = "jane@example.com",
+      "Andrei", "Kiselev",
+      email = "kiselev.eco@gmail.com",
       role = c("aut", "cre")
     )
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
-License: What license is it under?
+Description: Instantiates study cohorts on an OMOP Common Data Model database
+    with 'CohortGenerator' and characterizes them with 'CohortDiagnostics' and
+    'FeatureExtraction', including a focused drug-exposure characterization.
+    The function execute() runs the full workflow; each step can also be run
+    on its own.
+License: Apache License 2.0
 Encoding: UTF-8
-LazyData: true
+Imports:
+    CirceR,
+    CohortDiagnostics,
+    CohortGenerator,
+    FeatureExtraction,
+    ParallelLogger,
+    readr,
+    zip
+Suggests:
+    DatabaseConnector
+Config/roxygen2/version: 8.1.0
