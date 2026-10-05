@@ -7666,8 +7666,8 @@
 								"Coeff" : -1
 							},
 							"End" : {
-								"Days" : 30,
-								"Coeff" : -1
+								"Days" : 365,
+								"Coeff" : 1
 							},
 							"UseIndexEnd" : false,
 							"UseEventEnd" : false
@@ -7692,8 +7692,8 @@
 								"Coeff" : -1
 							},
 							"End" : {
-								"Days" : 30,
-								"Coeff" : -1
+								"Days" : 365,
+								"Coeff" : 1
 							},
 							"UseIndexEnd" : false,
 							"UseEventEnd" : false
@@ -7718,8 +7718,8 @@
 								"Coeff" : -1
 							},
 							"End" : {
-								"Days" : 30,
-								"Coeff" : -1
+								"Days" : 365,
+								"Coeff" : 1
 							},
 							"UseIndexEnd" : false,
 							"UseEventEnd" : false
@@ -7744,8 +7744,8 @@
 								"Coeff" : -1
 							},
 							"End" : {
-								"Days" : 30,
-								"Coeff" : -1
+								"Days" : 365,
+								"Coeff" : 1
 							},
 							"UseIndexEnd" : false,
 							"UseEventEnd" : false
@@ -7770,8 +7770,8 @@
 								"Coeff" : -1
 							},
 							"End" : {
-								"Days" : 30,
-								"Coeff" : -1
+								"Days" : 365,
+								"Coeff" : 1
 							},
 							"UseIndexEnd" : false,
 							"UseEventEnd" : false
@@ -7796,8 +7796,8 @@
 								"Coeff" : -1
 							},
 							"End" : {
-								"Days" : 30,
-								"Coeff" : -1
+								"Days" : 365,
+								"Coeff" : 1
 							},
 							"UseIndexEnd" : false,
 							"UseEventEnd" : false

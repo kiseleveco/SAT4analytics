@@ -66,8 +66,8 @@ drugConceptId <- c(21603812, 21604147)
 includeCohortStats <- TRUE
 incrementalCohorts <- TRUE
 generateCohorts <- TRUE
-runDiagnostics <- FALSE
-runDrugExposureDiagnostics <- FALSE
+runDiagnostics <- TRUE
+runDrugExposureDiagnostics <- TRUE
 
 # ------------------------------------------------------------------------------
 # 5. Execute the study
