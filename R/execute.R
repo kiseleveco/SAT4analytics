@@ -60,6 +60,7 @@
 #'   characterisation step. Requires \code{drugConceptId}.
 #' @param drugConceptId            Concept id(s) to restrict drug exposure to.
 #'   Required when \code{runDrugExposureDiagnostics = TRUE}.
+#' @param mergeDiagnostics         Merge Baseline and drug Exposure diagnostics
 #'
 #' @export
 execute <- function(connectionDetails,
@@ -77,7 +78,8 @@ execute <- function(connectionDetails,
                     generateCohorts            = TRUE,
                     runDiagnostics             = TRUE,
                     runDrugExposureDiagnostics = TRUE,
-                    drugConceptId              = NULL) {
+                    drugConceptId              = NULL,
+                    mergeDiagnostics.          = TRUE) {
 
   # Fail before any long-running step rather than part-way through the run
   if (runDrugExposureDiagnostics && length(drugConceptId) == 0) {
@@ -142,6 +144,14 @@ execute <- function(connectionDetails,
       drugConceptId            = drugConceptId,
       exportFolder             = file.path(outputFolder, "drug_exposure_diagnostics")
     )
+  }
+
+  if (mergeDiagnostics) {
+    ParallelLogger::logInfo("merging Baseline and drug-exposure diagnostics")
+    mergeDiagnosticsResults(baselineResults = file.path(outputFolder, "BaselineCharacteristics"),
+                            drugExposureResults = file.path(outputFolder, "drug_exposure_diagnostics"),
+                            outputFolder = file.path(outputFolder, "merged_diagnostics"),
+                            overwrite = TRUE)
   }
 
   invisible(NULL)

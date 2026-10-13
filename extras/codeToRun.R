@@ -50,7 +50,7 @@ databaseId          <- "MarketScan_combined_2026"           # short identifier, 
 databaseName        <- "MarketScan combined 2026"
 databaseDescription <- "MarketScan combined 2026"
 
-outputFolder <- file.path("/home/a_kiselev/output", paste0(databaseId, "_SAT4_v0.1"))
+outputFolder <- file.path("/home/a_kiselev/output", paste0(databaseId, "_SAT4_v0.2"))
 
 # Temp table emulation (Oracle / some Spark configs)
 options(sqlRenderTempEmulationSchema = NULL)
@@ -64,10 +64,11 @@ drugConceptId <- c(21603812, 21604147)
 # 4. Run options
 # ------------------------------------------------------------------------------
 includeCohortStats <- TRUE
-incrementalCohorts <- TRUE
+incrementalCohorts <- FALSE
 generateCohorts <- TRUE
 runDiagnostics <- TRUE
 runDrugExposureDiagnostics <- TRUE
+mergeDiagnostics <- TRUE
 
 # ------------------------------------------------------------------------------
 # 5. Execute the study
@@ -87,5 +88,7 @@ SAT4analytics::execute(
   generateCohorts          = generateCohorts,
   runDiagnostics           = runDiagnostics,
   runDrugExposureDiagnostics = runDrugExposureDiagnostics,
-  drugConceptId            = drugConceptId
+  drugConceptId            = drugConceptId,
+  mergeDiagnostics         = mergeDiagnostics
 )
+
