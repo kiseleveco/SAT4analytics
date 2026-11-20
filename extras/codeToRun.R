@@ -50,7 +50,7 @@ databaseId          <- "MarketScan_combined_2026"           # short identifier, 
 databaseName        <- "MarketScan combined 2026"
 databaseDescription <- "MarketScan combined 2026"
 
-outputFolder <- file.path("/home/a_kiselev/output", paste0(databaseId, "_SAT4_v0.2"))
+outputFolder <- file.path("/home/a_kiselev/output", paste0(databaseId, "_SAT4_v0.3"))
 
 # Temp table emulation (Oracle / some Spark configs)
 options(sqlRenderTempEmulationSchema = NULL)
