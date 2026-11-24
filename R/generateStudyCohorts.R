@@ -98,6 +98,18 @@ generateStudyCohorts <- function(connectionDetails,
   }
 
   # --------------------------------------------------------------------------
+  # 2b. Optional PostgreSQL /dev/shm guard (opt-in, off by default; see
+  #     utils.R and extras/codeToRun.R). When
+  #     options(SAT4analytics.enablePostgresShmGuard = TRUE) is set, parallel
+  #     query is disabled for the session, preventing the "could not resize
+  #     shared memory segment ... No space left on device" error caused by
+  #     parallel plans allocating dynamic shared memory in a small /dev/shm.
+  #     Applied after the optional CirceR rebuild above because that
+  #     overwrites the sql column.
+  # --------------------------------------------------------------------------
+  cohortDefinitionSet <- applyPostgresqlShmGuard(cohortDefinitionSet, connectionDetails)
+
+  # --------------------------------------------------------------------------
   # 3. Resolve cohort table names
   #    getCohortTableNames returns a named list:
   #      $cohortTable, $cohortInclusionTable, $cohortInclusionResultTable,

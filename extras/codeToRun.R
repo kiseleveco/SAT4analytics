@@ -71,7 +71,24 @@ runDrugExposureDiagnostics <- TRUE
 mergeDiagnostics <- TRUE
 
 # ------------------------------------------------------------------------------
-# 5. Execute the study
+# 5. Optional guard: PostgreSQL hosts with a small /dev/shm (e.g. Docker,
+#    default 64 MB). Parallel query allocates dynamic shared memory there,
+#    and the large cohort codeset statements (CREATE TEMP TABLE ... over a
+#    big UNION ALL on CONCEPT / CONCEPT_ANCESTOR) can fail with:
+#      ERROR: could not resize shared memory segment "/PostgreSQL.<pid>" ...
+#      No space left on device
+#    When enabled, the package prepends "SET max_parallel_workers_per_gather
+#    = 0" (and related GUCs) to every cohort SQL so no parallel plan is
+#    chosen and no shared-memory segment is allocated.
+#    - Only affects PostgreSQL connections; other DBMS (e.g. Redshift) are
+#      never modified, so leaving this FALSE is always safe.
+#    - Default FALSE: the guard is NOT applied unless you opt in here.
+#    - Set TRUE only on a PostgreSQL site that actually hits the error above.
+# ------------------------------------------------------------------------------
+options(SAT4analytics.enablePostgresShmGuard = FALSE)
+
+# ------------------------------------------------------------------------------
+# 6. Execute the study
 # ------------------------------------------------------------------------------
 SAT4analytics::execute(
   connectionDetails        = connectionDetails,

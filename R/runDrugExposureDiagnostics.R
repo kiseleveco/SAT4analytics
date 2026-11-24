@@ -64,6 +64,7 @@ runDrugExposureDiagnostics <- function(connectionDetails,
   # Cohort definition set for all study cohorts
   # --------------------------------------------------------------------------
   cohortDefinitionSet <- getStudyCohortDefinitionSet()
+  cohortDefinitionSet <- applyPostgresqlShmGuard(cohortDefinitionSet, connectionDetails)
 
   # --------------------------------------------------------------------------
   # Temporal covariate settings: drug exposure only (14 windows)

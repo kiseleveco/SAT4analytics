@@ -56,6 +56,61 @@ getStudyCohortDefinitionSet <- function() {
   cohortDefinitionSet
 }
 
+# -----------------------------------------------------------------------------
+# PostgreSQL /dev/shm guard
+# -----------------------------------------------------------------------------
+
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
+# On containerised PostgreSQL hosts /dev/shm is small (the Docker default is
+# 64 MB) and shared by every backend. Parallel query allocates its dynamic
+# shared memory (DSM) segments there: tuple queues for Gather nodes and the
+# shared hash table for parallel hash joins. The CirceR-generated cohort SQL
+# starts with a CREATE TEMP TABLE ... AS SELECT over a large UNION ALL of
+# CONCEPT / CONCEPT_ANCESTOR lookups, which PostgreSQL plans as a Parallel
+# Append with a parallel hash join. When /dev/shm is exhausted the statement
+# fails with:
+#   ERROR: could not resize shared memory segment "/PostgreSQL.<pid>" to
+#   <n> bytes: No space left on device
+# The OS and server configuration cannot be changed from inside the package,
+# so for PostgreSQL connections we can disable parallel query for the session
+# by prepending the relevant GUCs to the cohort SQL. CohortGenerator renders
+# and executes the whole cohort SQL as one multi-statement batch on one
+# connection, so the SETs are already in effect when the CREATE TEMP TABLE is
+# planned and no DSM segment is ever allocated.
+#
+# The guard is OPT-IN and off by default: enable it with
+#   options(SAT4analytics.enablePostgresShmGuard = TRUE)
+# (see extras/codeToRun.R) only on PostgreSQL sites that hit the error above.
+postgresqlShmGuardSql <- function() {
+  paste(
+    "SET max_parallel_workers_per_gather = 0;",
+    "SET max_parallel_workers = 0;",
+    "SET parallel_setup_cost = 100000000000;",
+    "SET parallel_tuple_cost = 100000000000;",
+    sep = "\n"
+  )
+}
+
+# Prepend the guard to every cohort's SQL. The guard is NOT applied by default;
+# it is enabled explicitly with options(SAT4analytics.enablePostgresShmGuard = TRUE)
+# and only takes effect when connecting to PostgreSQL (other dialects such as
+# Redshift do not recognise these GUCs and would fail on the SET statements).
+#
+# Note: when enabled, the prefix changes the SQL checksum CohortGenerator
+# stores for incremental mode, so the first guarded run regenerates all
+# cohorts once; subsequent incremental runs are unaffected.
+applyPostgresqlShmGuard <- function(cohortDefinitionSet, connectionDetails) {
+  if (!isTRUE(getOption("SAT4analytics.enablePostgresShmGuard", FALSE))) {
+    return(cohortDefinitionSet)
+  }
+  if (tolower(connectionDetails$dbms %||% "") != "postgresql") {
+    return(cohortDefinitionSet)
+  }
+  cohortDefinitionSet$sql <- paste0(postgresqlShmGuardSql(), "\n", cohortDefinitionSet$sql)
+  cohortDefinitionSet
+}
+
 # Temporal windows (14) used by every characterisation. Each window is the
 # pair temporalStartDays[i] .. temporalEndDays[i], relative to the cohort start.
 getTemporalWindows <- function() {

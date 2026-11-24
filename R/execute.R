@@ -34,6 +34,13 @@
 #' \code{BaselineCharacteristics/} from step 2 and
 #' \code{drug_exposure_diagnostics/} from step 3.
 #'
+#' On PostgreSQL hosts with a small \code{/dev/shm} (e.g. Docker), cohort
+#' generation can fail with \emph{could not resize shared memory segment ...
+#' No space left on device} because parallel query allocates dynamic shared
+#' memory there. Set \code{options(SAT4analytics.enablePostgresShmGuard = TRUE)}
+#' before calling \code{execute()} to disable parallel query for the session.
+#' The guard is off by default and only affects PostgreSQL connections.
+#'
 #' @param connectionDetails        DatabaseConnector connection details object.
 #' @param cdmDatabaseSchema        Schema containing the OMOP CDM tables
 #'   (read-only).

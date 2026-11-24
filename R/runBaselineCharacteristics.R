@@ -69,6 +69,7 @@ runBaselineCharacteristics <- function(connectionDetails,
   # Cohort definition set for all study cohorts
   # --------------------------------------------------------------------------
   cohortDefinitionSet <- getStudyCohortDefinitionSet()
+  cohortDefinitionSet <- applyPostgresqlShmGuard(cohortDefinitionSet, connectionDetails)
 
   # --------------------------------------------------------------------------
   # Temporal covariate settings (14 windows)
