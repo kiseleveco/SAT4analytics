@@ -1433,7 +1433,7 @@
               },
               "End": {
                 "Days": 30,
-                "Coeff": 1
+                "Coeff": -1
               },
               "UseEventEnd": false
             },
