@@ -5,12 +5,6 @@ CREATE TABLE #Codesets (
 ;
 
 INSERT INTO #Codesets (codeset_id, concept_id)
-SELECT 2 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
-( 
-  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (35919199,35919220,35919375,35919922,35919269,35919359,35923120,45876322,45882500,45881618,45878386,35936779,35931494,35922809,35919824,35919664,35919321,35919827,35919263,35919223,35919795,35919747,35919762,35919480))
-
-) I
-) C UNION ALL 
 SELECT 4 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
 ( 
   select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (36769180,432851,4201930,4205430,1635142,1635100,1634463,1635519,1634064,1633547,1402544))
@@ -100,7 +94,7 @@ from
 JOIN #Codesets cs on (m.measurement_concept_id = cs.concept_id and cs.codeset_id = 5)
 ) C
 
-WHERE C.value_as_concept_id  in (select concept_id from #Codesets where codeset_id = 2)
+WHERE C.value_as_concept_id in (35919824,35919827,35919263,35919747,35919151,35919820,35919762,35919199,35919922,35919359,35919520,35919183,35919664,35919321,35919223,35919795,35919415,35919132,35919480,35919220,35919375,35919269,35919431,35919430,46237067,46237075,45878386,45881618,45882500,45876322)
 AND C.ordinal = 1
 -- End Measurement Criteria
 

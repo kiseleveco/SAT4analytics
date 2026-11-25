@@ -27,18 +27,6 @@ UNION  select c.concept_id
 
 ) I
 ) C UNION ALL 
-SELECT 11 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
-( 
-  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (35919199,35919220,35919375,35919922,35919269,35919359,35923120,45876322,45882500,45881618,45878386,35936779,35931494,35922809,35919824,35919664,35919321,35919827,35919263,35919223,35919795,35919747,35919762,35919480))
-
-) I
-) C UNION ALL 
-SELECT 12 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
-( 
-  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (35919638,35919930,35919718,35919690,35919779,35919098,35919353,35919928,35919053,35919402,35934153,45881613,45880982,45881615,46237062,46237063,46237472))
-
-) I
-) C UNION ALL 
 SELECT 13 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
 ( 
   select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (4278515,4254766))
@@ -357,7 +345,7 @@ from
 JOIN #Codesets cs on (m.measurement_concept_id = cs.concept_id and cs.codeset_id = 16)
 ) C
 
-WHERE C.value_as_concept_id  in (select concept_id from #Codesets where codeset_id = 11)
+WHERE C.value_as_concept_id in (35919824,35919827,35919263,35919747,35919151,35919820,35919762,35919199,35919922,35919359,35919520,35919183,35919664,35919321,35919223,35919795,35919415,35919132,35919480,35919220,35919375,35919269,35919431,35919430,46237067,46237075,45878386,45881618,45882500,45876322,35936779,35931494,35922809,35923120)
 -- End Measurement Criteria
 
 ) A on A.person_id = P.person_id  AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= P.OP_END_DATE AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= DATEADD(day,180,P.START_DATE) ) cc on p.person_id = cc.person_id and p.event_id = cc.event_id
@@ -459,7 +447,7 @@ from
 JOIN #Codesets cs on (m.measurement_concept_id = cs.concept_id and cs.codeset_id = 10)
 ) C
 
-WHERE C.value_as_concept_id  in (select concept_id from #Codesets where codeset_id = 12)
+WHERE C.value_as_concept_id in (35919098,35919353,35919928,35919053,35919402,35919638,35919930,35919718,35919690,35919779,46237063,46237472,46237062,45880982,45881615,45881613)
 -- End Measurement Criteria
 
 ) A on A.person_id = P.person_id  AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= P.OP_END_DATE AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= DATEADD(day,180,P.START_DATE) ) cc on p.person_id = cc.person_id and p.event_id = cc.event_id

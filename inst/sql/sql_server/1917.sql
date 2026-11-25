@@ -27,17 +27,6 @@ UNION  select c.concept_id
 ) E ON I.concept_id = E.concept_id
 WHERE E.concept_id is null
 ) C UNION ALL 
-SELECT 9 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
-( 
-  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (1634434,1633735,1634034,1635130,1634968,1633886,1633630,1634452,1634620,1635335,1634119,1635644,1634134,1634080,1633512,1635320,1635590,1633422,1634735,1635445,1633885))
-UNION  select c.concept_id
-  from @vocabulary_database_schema.CONCEPT c
-  join @vocabulary_database_schema.CONCEPT_ANCESTOR ca on c.concept_id = ca.descendant_concept_id
-  WHERE c.invalid_reason is null
-  and (ca.ancestor_concept_id in (1634434,1633735,1634034,1635130,1634968,1633886,1633630,1634452,1634620,1635335,1634119,1635644,1634134,1634080,1633512,1635320,1635590,1633422,1634735,1635445,1633885))
-
-) I
-) C UNION ALL 
 SELECT 10 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
 ( 
   select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (35918791,3013189,36768989))
@@ -46,18 +35,6 @@ UNION  select c.concept_id
   join @vocabulary_database_schema.CONCEPT_ANCESTOR ca on c.concept_id = ca.descendant_concept_id
   WHERE c.invalid_reason is null
   and (ca.ancestor_concept_id in (35918791,3013189,36768989))
-
-) I
-) C UNION ALL 
-SELECT 11 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
-( 
-  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (35919199,35919220,35919375,35919922,35919269,35919359,35923120,45876322,45882500,45881618,45878386,35936779,35931494,35922809,35919824,35919664,35919321,35919827,35919263,35919223,35919795,35919747,35919762,35919480))
-
-) I
-) C UNION ALL 
-SELECT 12 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
-( 
-  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (35919638,35919930,35919718,35919690,35919779,35919098,35919353,35919928,35919053,35919402,35934153,45881613,45880982,45881615,46237062,46237063,46237472))
 
 ) I
 ) C UNION ALL 
@@ -115,6 +92,28 @@ UNION  select c.concept_id
   and (ca.ancestor_concept_id in (3006575,35918319))
 
 ) I
+) C UNION ALL 
+SELECT 16 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
+( 
+  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (1634434,1633735,1634034,1635130,1634968,1633886,1633630,1634452,1634620,1635335,1634119,1635644,1634134,1634080,1633512,1635320,1635590,1633422,1634735,1635445,1633885))
+UNION  select c.concept_id
+  from @vocabulary_database_schema.CONCEPT c
+  join @vocabulary_database_schema.CONCEPT_ANCESTOR ca on c.concept_id = ca.descendant_concept_id
+  WHERE c.invalid_reason is null
+  and (ca.ancestor_concept_id in (1634434,1633735,1634034,1635130,1634968,1633886,1633630,1634452,1634620,1635335,1634119,1635644,1634134,1634080,1633512,1635320,1635590,1633422,1634735,1635445,1633885))
+
+) I
+LEFT JOIN
+(
+  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (1634163,1635104,1635823,1634263,1633461,1635816,1633679,1634505,1633416,1634352,1634216,1634797,1634117,1633740,1635614,1633885,1634722,1635170,1634356,1635503))
+UNION  select c.concept_id
+  from @vocabulary_database_schema.CONCEPT c
+  join @vocabulary_database_schema.CONCEPT_ANCESTOR ca on c.concept_id = ca.descendant_concept_id
+  WHERE c.invalid_reason is null
+  and (ca.ancestor_concept_id in (1634163,1635104,1635823,1634263,1633461,1635816,1633679,1634505,1633416,1634352,1634216,1634797,1634117,1633740,1635614,1633885,1634722,1635170,1634356,1635503))
+
+) E ON I.concept_id = E.concept_id
+WHERE E.concept_id is null
 ) C;
 
 UPDATE STATISTICS #Codesets;
@@ -362,7 +361,7 @@ from
 JOIN #Codesets cs on (m.measurement_concept_id = cs.concept_id and cs.codeset_id = 15)
 ) C
 
-WHERE C.value_as_concept_id  in (select concept_id from #Codesets where codeset_id = 11)
+WHERE C.value_as_concept_id in (35919824,35919827,35919263,35919747,35919151,35919820,35919762,35919199,35919922,35919359,35919520,35919183,35919664,35919321,35919223,35919795,35919415,35919132,35919480,35919220,35919375,35919269,35919431,35919430,46237067,46237075,45878386,45881618,45882500,45876322,35936779,35931494,35922809,35923120)
 -- End Measurement Criteria
 
 ) A on A.person_id = P.person_id  AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= P.OP_END_DATE AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= DATEADD(day,180,P.START_DATE) ) cc on p.person_id = cc.person_id and p.event_id = cc.event_id
@@ -409,7 +408,7 @@ from
 (
   select m.person_id,m.measurement_id,m.measurement_concept_id,m.visit_occurrence_id,m.value_as_number,m.range_high,m.range_low,m.measurement_date as start_date, DATEADD(day,1,m.measurement_date) as end_date 
   FROM @cdm_database_schema.MEASUREMENT m
-JOIN #Codesets cs on (m.measurement_concept_id = cs.concept_id and cs.codeset_id = 9)
+JOIN #Codesets cs on (m.measurement_concept_id = cs.concept_id and cs.codeset_id = 16)
 ) C
 
 
@@ -464,7 +463,7 @@ from
 JOIN #Codesets cs on (m.measurement_concept_id = cs.concept_id and cs.codeset_id = 10)
 ) C
 
-WHERE C.value_as_concept_id  in (select concept_id from #Codesets where codeset_id = 12)
+WHERE C.value_as_concept_id in (35919098,35919353,35919928,35919053,35919402,35919638,35919930,35919718,35919690,35919779,46237063,46237472,46237062,45880982,45881615,45881613)
 -- End Measurement Criteria
 
 ) A on A.person_id = P.person_id  AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= P.OP_END_DATE AND A.START_DATE >= P.OP_START_DATE AND A.START_DATE <= DATEADD(day,180,P.START_DATE) ) cc on p.person_id = cc.person_id and p.event_id = cc.event_id
