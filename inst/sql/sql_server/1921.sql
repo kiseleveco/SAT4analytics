@@ -214,6 +214,17 @@ UNION  select c.concept_id
   and (ca.ancestor_concept_id in (35918791,3013189,36768989))
 
 ) I
+) C UNION ALL 
+SELECT 28 as codeset_id, c.concept_id FROM (select distinct I.concept_id FROM
+( 
+  select concept_id from @vocabulary_database_schema.CONCEPT where (concept_id in (2211872,4059821,2108724,2108725,44793226,44793225,44793224,4036243,44517142,2211865,2211864,2211866,2211869,2211868,2211870,3183503,2790127,4179064,4058485,4058486,4036720,2791800,4250900,4058600,4058602,4060644,4060647,4060646,4061148,40489482,2789833,4043230,44515661,3169882,4175443,607995,603131,40488986,603133,603132,607996,44515665,603134,4029715,40317890,4141448,4263596,4014410,4060641,4242373,4215577,4024005,40489956,4193193,44790293,4203147,4060645,4043228,2791595))
+UNION  select c.concept_id
+  from @vocabulary_database_schema.CONCEPT c
+  join @vocabulary_database_schema.CONCEPT_ANCESTOR ca on c.concept_id = ca.descendant_concept_id
+  WHERE c.invalid_reason is null
+  and (ca.ancestor_concept_id in (2211872,4059821,2108724,2108725,44793226,44793225,44793224,4036243,44517142,2211865,2211864,2211866,2211869,2211868,2211870,3183503,2790127,4058485,4058486,4036720,2791800,4250900,4058600,4058602,4060644,4060647,4061148,40489482,2789833,4043230,44515661,3169882,4175443,607995,603131,40488986,603133,603132,607996,44515665,603134,40489956,4043228,2791595))
+
+) I
 ) C;
 
 UPDATE STATISTICS #Codesets;
@@ -240,7 +251,7 @@ from
 (
   select po.person_id,po.procedure_occurrence_id,po.procedure_concept_id,po.visit_occurrence_id,po.quantity,po.procedure_date as start_date, DATEADD(day,1,po.procedure_date) as end_date 
   FROM @cdm_database_schema.PROCEDURE_OCCURRENCE po
-JOIN #Codesets cs on (po.procedure_concept_id = cs.concept_id and cs.codeset_id = 18)
+JOIN #Codesets cs on (po.procedure_concept_id = cs.concept_id and cs.codeset_id = 28)
 ) C
 
 
